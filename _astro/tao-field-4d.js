@@ -409,12 +409,26 @@
   observer.observe(frameElement);
   resize();
 
+  // The field sits well below the fold. Only keep the frame loop running while
+  // it is (nearly) on screen; the clock is the rAF timestamp, so it resumes
+  // exactly where it would have been. One frame is always drawn up front.
+  let onScreen = !('IntersectionObserver' in window);
+
   function animate(timestamp) {
+    frame = 0;
     draw(reducedMotion.matches ? 0.35 : timestamp * 0.001);
-    if (!reducedMotion.matches) frame = window.requestAnimationFrame(animate);
+    if (!reducedMotion.matches && onScreen) frame = window.requestAnimationFrame(animate);
   }
 
   animate(0);
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      if (onScreen && !frame && !reducedMotion.matches) frame = window.requestAnimationFrame(animate);
+    }, { rootMargin: '120px 0px' }).observe(root);
+  }
+
   reducedMotion.addEventListener?.('change', () => {
     window.cancelAnimationFrame(frame);
     animate(performance.now());
