@@ -1,4 +1,5 @@
 stages:
+  - test
   - deploy
 
 pages:
@@ -16,3 +17,16 @@ pages:
       - public
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# Static site, no build: this MR-only job guards the files themselves. No page
+# or stylesheet may point at a local file that does not exist
+# (hypervoid/HyperVoid-Website#2). Runs on merge requests only.
+check:local-refs:
+  stage: test
+  image: node:26.7.0-trixie
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - bash scripts/check-new-missing-refs.sh "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
