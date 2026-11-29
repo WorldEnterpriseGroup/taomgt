@@ -23,7 +23,7 @@ pages:
 # (hypervoid/HyperVoid-Website#2). Runs on merge requests only.
 check:local-refs:
   stage: test
-  image: node:26.7.0-trixie
+  image: node:26.13.1-trixie
   variables:
     GIT_DEPTH: "0"
   script:

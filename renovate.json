@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Fleet preset: green non-major updates automerge in one weekly MR, majors get their own MR (US-Council/usfellows#9, FocusApiary/infrastructure#1169).",
+  "extends": ["local>FocusApiary/dot-github:renovate-default"]
+}
